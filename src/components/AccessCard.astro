@@ -4,22 +4,20 @@
 // It links to the staff check-in page, which verifies the code on the server.
 import Icon from './Icon.astro';
 import { invitation } from '../content/invitation';
-import { longDate, timeRange } from '../lib/format';
+import { longDate } from '../lib/format';
 const { couple, events, timeZone } = invitation;
 const first = events[0];
-const last = events[events.length - 1];
 const date = first ? longDate(first.startsAt, timeZone) : '';
-const time = first && last ? timeRange(first.startsAt, last.endsAt, timeZone) : '';
 const venue = first?.venue ?? '';
 ---
 <dialog class="access" aria-labelledby="access-title" data-access-card
-  data-couple={`${couple.first} & ${couple.second}`} data-venue={venue} data-date={date} data-time={time}>
+  data-couple={`${couple.first} & ${couple.second}`} data-venue={venue} data-date={date}>
   <div class="card">
     <button type="button" class="close" data-access-close><Icon name="close" /><span class="sr-only">Tutup kartu akses</span></button>
     <p class="eyebrow">Entry Access Card</p>
     <h2 id="access-title" class="names">{couple.first} &amp; {couple.second}</h2>
     <p class="venue">{venue}</p>
-    <p class="when">{date}<br />{time}</p>
+    <p class="when">{date}</p>
     <span class="line" aria-hidden="true"></span>
     <div class="qr" data-access-qr>
       <p class="no-code" data-access-missing>Kode QR tersedia pada tautan undangan pribadi Anda.</p>

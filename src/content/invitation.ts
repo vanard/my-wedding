@@ -214,8 +214,8 @@ export const invitation: InvitationContent = {
       venue: 'Bir Ali 2, Asrama Haji',
       // Street address not supplied yet; add it here when available.
       address: 'Mataram, Nusa Tenggara Barat',
-      // Search link; replace with the exact Google Maps share link (pin) when available.
-      mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Asrama+Haji+Mataram+NTB',
+      // Google Maps pin: Gedung Bir Ali II, Asrama Haji Lombok.
+      mapsUrl: 'https://maps.app.goo.gl/yvgpwMG9By7VnzKT8',
     },
     {
       eyebrow: 'Perayaan',
@@ -225,8 +225,8 @@ export const invitation: InvitationContent = {
       venue: 'Bir Ali 2, Asrama Haji',
       // Street address not supplied yet; add it here when available.
       address: 'Mataram, Nusa Tenggara Barat',
-      // Search link; replace with the exact Google Maps share link (pin) when available.
-      mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Asrama+Haji+Mataram+NTB',
+      // Google Maps pin: Gedung Bir Ali II, Asrama Haji Lombok.
+      mapsUrl: 'https://maps.app.goo.gl/yvgpwMG9By7VnzKT8',
     },
   ],
   // No dress-code section (removed by the couple). To show one, set { text, colors: [{ name, hex }] }.

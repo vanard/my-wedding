@@ -172,6 +172,51 @@ test('music pauses while the guest is away and resumes on return, unless they pa
   expect(await paused()).toBe(true);
 });
 
+test('music comes back after another app even when iOS refuses the first tries', async ({ page }) => {
+  // Stand-in audio whose next `refuse` play() calls are rejected, as iOS does right after
+  // the guest switches back from another app.
+  await page.addInitScript(() => {
+    const state = new WeakMap<HTMLMediaElement, boolean>();
+    const w = window as unknown as { refuse: number; setHidden: (value: boolean) => void };
+    w.refuse = 0;
+    Object.defineProperty(HTMLMediaElement.prototype, 'paused', { get() { return state.get(this) ?? true; } });
+    HTMLMediaElement.prototype.play = function () {
+      if (w.refuse > 0) { w.refuse -= 1; return Promise.reject(new DOMException('Blocked in test', 'NotAllowedError')); }
+      state.set(this, false); this.dispatchEvent(new Event('play')); return Promise.resolve();
+    };
+    HTMLMediaElement.prototype.pause = function () { state.set(this, true); this.dispatchEvent(new Event('pause')); };
+    let hidden = false;
+    Object.defineProperty(document, 'hidden', { get: () => hidden });
+    Object.defineProperty(document, 'visibilityState', { get: () => (hidden ? 'hidden' : 'visible') });
+    w.setHidden = (value) => { hidden = value; document.dispatchEvent(new Event('visibilitychange')); };
+  });
+  const away = (refuse: number) => page.evaluate(async (n) => {
+    const w = window as unknown as { refuse: number; setHidden: (value: boolean) => void };
+    w.setHidden(true);
+    w.refuse = n;
+    w.setHidden(false);
+  }, refuse);
+  const paused = () => page.locator('audio').evaluate((audio: HTMLAudioElement) => audio.paused);
+  const status = page.locator('[data-music-status]');
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Buka Undangan' }).click();
+  expect(await paused()).toBe(false);
+
+  // Refused twice on return: it still comes back by itself, without asking for a tap.
+  await away(2);
+  await expect.poll(paused, { timeout: 5000 }).toBe(false);
+  await expect(status).toHaveText('');
+
+  // Refused every time: after the retries it asks for a tap, and a tap brings it back.
+  await away(10);
+  await expect(status).toHaveText('Ketuk layar untuk memutar musik.', { timeout: 6000 });
+  expect(await paused()).toBe(true);
+  await page.evaluate(() => { (window as unknown as { refuse: number }).refuse = 0; });
+  await page.locator('main h2').first().click({ force: true });
+  await expect.poll(paused).toBe(false);
+  await expect(status).toHaveText('');
+});
+
 test('music comes back after the video clip, even when the phone paused it first', async ({ page }) => {
   // Stand-in audio (as above) and a stand-in YouTube player on the real player origin, which
   // reports its state the way the IFrame API does.
