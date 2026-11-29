@@ -109,8 +109,7 @@ async function renderCard(dialog: HTMLElement, qr: QrCodeGenerateResult, guest: 
   ctx.fillText(dialog.dataset.venue ?? '', cx, 410);
   ctx.fillStyle = muted;
   ctx.font = `32px ${BODY_FONT}`;
-  ctx.fillText(dialog.dataset.date ?? '', cx, 465);
-  ctx.fillText(dialog.dataset.time ?? '', cx, 510);
+  ctx.fillText(dialog.dataset.date ?? '', cx, 475);
 
   const box = 500, bx = cx - box / 2, by = 570, pad = 34;
   roundRect(ctx, bx, by, box, box, 22);
