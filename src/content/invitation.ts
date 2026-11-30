@@ -33,16 +33,12 @@ if (oversized.length) {
 // Portrait photos share a row (two per row on a phone); a landscape photo gets a row of its own.
 const albumOrder = [
   'img_3994.jpg',
-  'img_3996.jpg',
-  'img_4056.jpg',
   'img_4087.jpg',
-  'img_4102.jpg',
   'img_4113.jpg',
   'img_4114.jpg',
   'img_4117.jpg',
   'img_4127.jpg',
   'img_4262.jpg',
-  'img_4284b.jpg',
   'img_4286.jpg',
   'img_4290.jpg',
   'img_4293b.jpg',
@@ -52,6 +48,10 @@ const albumOrder = [
   'img_4300.jpg',
   'img_4301.jpg',
   'photo-09.jpg',
+  'img_4519.jpg',
+  'img_4520.jpg',
+  'img_4521.jpg',
+  'img_4522.jpg',
 ];
 const albumByName = new Map(Object.entries(albumFiles).map(([path, image]) => [path.split('/').pop()!, image]));
 const missing = albumOrder.filter((file) => !albumByName.has(file));
