@@ -32,8 +32,8 @@ src/assets/media/
 │                                 img_4303 trimmed to 4:5 on a blurred background,
 │                                 made by `npm run media:preview`
 ├── img_4303.jpg                  Source of link-preview.jpg only (not in the gallery)
-├── alternatif/                   Backups of photos taken off the site (earlier album photos,
-│                                 the previous bride portrait), kept in case they return.
+├── alternatif/                   Backups of earlier album photos taken off the site, kept
+│                                 in case they return.
 │                                 Nothing here is imported, so nothing here is published
 └── album/                        Gallery: every image here is shown, in the order of
                                   `albumOrder` in src/content/invitation.ts (unlisted ones
