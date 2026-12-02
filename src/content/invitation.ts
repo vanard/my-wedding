@@ -232,7 +232,7 @@ export const invitation: InvitationContent = {
   // No dress-code section (removed by the couple). To show one, set { text, colors: [{ name, hex }] }.
   dressCode: null,
   // Set url when a streaming link exists; set the whole field to null to hide the section.
-  liveStream: { platform: 'YouTube', url: null },
+  liveStream: { platform: 'YouTube', url: 'https://youtube.com/live/YylwchFrRxc' },
   gallery: {
     quote: 'Setiap foto menyimpan satu cerita kecil tentang perjalanan kami.',
     // https://www.youtube.com/watch?v=gpVMepCXalA
