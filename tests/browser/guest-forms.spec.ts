@@ -286,7 +286,7 @@ test('check-in: staff sign in once, scanned codes are confirmed and repeats flag
   expect(bodies.at(-1)).toEqual({ code: 'x7k2p9q4mb' });
 });
 
-test('check-in: a member card records that person; a group QR lists the members to tap', async ({ page }) => {
+test('check-in: a member card records that person; a group QR offers a searchable list of members', async ({ page }) => {
   const BUDI = '3c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d4e5';
   const SARI = '4d2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6';
   const group = { id: '00000000-0000-4000-8000-00000000000b', name: 'Teman Kantor', maxGuests: 1, checkedInAt: null, rsvp: null, group: { responses: 1, guests: 1 } };
@@ -320,11 +320,62 @@ test('check-in: a member card records that person; a group QR lists the members 
   await next.goto(`/checkin/#${CODE}`);
   const groupResult = next.locator('[data-result]');
   await expect(groupResult.locator('[data-result-name]')).toHaveText('Teman Kantor');
-  const list = groupResult.locator('[data-result-member-list] li');
-  await expect(list).toHaveCount(2);
-  await expect(list.nth(1)).toContainText('Belum konfirmasi');
-  await list.nth(1).getByRole('button', { name: 'Check-in' }).click();
+  const picker = groupResult.locator('[data-result-members]');
+  const options = picker.getByRole('option');
+  await expect(options).toHaveCount(2);
+  await expect(options.nth(1)).toContainText('Belum konfirmasi');
+  await picker.getByRole('combobox').fill('sar');
+  await expect(options).toHaveCount(1);
+  await options.first().click();
+  await expect(options).toHaveCount(0);
+  await picker.getByRole('button', { name: 'Check-in' }).click();
   await expect(groupResult.locator('[data-result-name]')).toHaveText('Sari');
-  await expect(groupResult.locator('[data-result-member-list] li')).toHaveCount(0);
+  await expect(picker).toBeHidden();
   expect(bodies.at(-1)).toEqual({ partyId: group.id, memberId: SARI });
+});
+
+test('check-in: a group without a member list offers the names typed on its RSVP', async ({ page }) => {
+  const DEWI = '5e3f4a5b-6c7d-4e8f-9a0b-b1c2d3e4f5a6';
+  const group = { id: '00000000-0000-4000-8000-00000000000c', name: 'Teman SMA', maxGuests: 1, checkedInAt: null, rsvp: null, group: { responses: 2, guests: 1 } };
+  const members = [
+    { id: DEWI, name: 'Dewi Lestari', attendance: 'attending', guestCount: 1, checkedInAt: null },
+    { id: '6f4a5b6c-7d8e-4f9a-8b1c-c2d3e4f5a6b7', name: 'Eko', attendance: 'declined', guestCount: 0, checkedInAt: null },
+  ];
+  const bodies: Record<string, unknown>[] = [];
+  await page.addInitScript(() => localStorage.setItem('wedding-staff-key', 'correct-staff-key-0123456789'));
+  await page.context().route('**/api/checkin', (route) => {
+    const body = route.request().postDataJSON();
+    bodies.push(body);
+    if (body.query) return route.fulfill(json({ parties: [{ ...group, members }] }));
+    if (body.memberId) {
+      return route.fulfill(json({ party: { ...group, already: false, member: { ...members[0], checkedInAt: '2026-12-20T00:50:00Z' }, members } }));
+    }
+    return route.fulfill(json({ party: { ...group, already: false, members } }));
+  });
+
+  // Found by a person's typed name: the group's list opens filtered to that name.
+  await page.goto('/checkin/');
+  await page.locator('#search-name').fill('dewi');
+  await page.getByRole('button', { name: 'Cari' }).click();
+  await page.locator('[data-search-results]').getByRole('button', { name: 'Pilih nama' }).click();
+  const result = page.locator('[data-result]');
+  const picker = result.locator('[data-result-members]');
+  await expect(picker.getByRole('combobox')).toHaveValue('dewi');
+  await expect(picker.getByRole('option')).toHaveCount(1);
+  // Keyboard: Enter chooses the highlighted name.
+  await picker.getByRole('combobox').press('Enter');
+  await expect(picker.locator('[data-member-chosen-name]')).toHaveText('Dewi Lestari');
+  await picker.getByRole('button', { name: 'Check-in' }).click();
+  await expect(result.locator('[data-result-name]')).toHaveText('Dewi Lestari');
+  await expect(result.locator('[data-result-title]')).toHaveText('Selamat datang · Teman SMA');
+  await expect(result.locator('[data-result-allowance]')).toHaveText('1 orang');
+  expect(bodies.at(-1)).toEqual({ partyId: group.id, memberId: DEWI });
+
+  // A group nobody has answered yet: a clear note instead of an empty list.
+  await page.context().unrouteAll();
+  await page.context().route('**/api/checkin', (route) => route.fulfill(json({ party: { ...group, already: false, members: [] } })));
+  const next = await page.context().newPage();
+  await next.goto(`/checkin/#${CODE}`);
+  await expect(next.locator('[data-member-empty]')).toContainText('Belum ada tamu yang mengisi nama');
+  await expect(next.locator('[data-result-title]')).toHaveText('Selamat datang · Undangan grup');
 });

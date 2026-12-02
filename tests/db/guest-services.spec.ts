@@ -106,6 +106,38 @@ test('group link: answers from different people add up, the same person updates 
   expect((await rpc('guest_party', { p_token_hash: personal.tokenHash })).body).toMatchObject({ group: false });
 });
 
+test('typed-name group: staff choose a person from the typed names and record their own arrival', async () => {
+  const g = await party('typed', 2, true);
+  const dewi = randomUUID();
+  const answered = await rpc('submit_rsvp', { p_token_hash: g.tokenHash, p_attendance: 'attending', p_guest_count: 2, p_respondent_key: dewi, p_name: 'Dewi Lestari' });
+  expect(answered.status).toBe(200);
+  await rpc('submit_rsvp', { p_token_hash: g.tokenHash, p_attendance: 'declined', p_guest_count: 0, p_respondent_key: randomUUID(), p_name: 'Eko' });
+
+  // The group's QR lists the typed names (with answers, for staff only).
+  const scan = await rpc('check_in', { p_token_hash: g.tokenHash });
+  expect(scan.body.members.map((m: { name: string; attendance: string; guestCount: number }) => [m.name, m.attendance, m.guestCount]))
+    .toEqual([['Dewi Lestari', 'attending', 2], ['Eko', 'declined', 0]]);
+  // Staff search finds the group by a typed name.
+  const found = await rpc('staff_find_parties', { p_query: 'lestari' });
+  expect(found.body.map((p: { id: string }) => p.id)).toContain(g.id);
+
+  // Concurrent taps record one arrival; the answer's own time is unchanged.
+  const id = scan.body.members[0].id as string;
+  const before = (await call(`group_rsvps?id=eq.${id}&select=updated_at`, undefined, SECRET, 'GET')).body[0].updated_at;
+  const taps = await Promise.all(Array.from({ length: 3 }, () => rpc('check_in_member', { p_member_id: id, p_party_id: g.id })));
+  expect(taps.filter((t) => t.body.already === false)).toHaveLength(1);
+  expect(taps[0]!.body.member).toMatchObject({ name: 'Dewi Lestari', guestCount: 2 });
+  const row = (await call(`group_rsvps?id=eq.${id}&select=updated_at,checked_in_at`, undefined, SECRET, 'GET')).body[0];
+  expect(row.updated_at).toBe(before);
+  expect(row.checked_in_at).not.toBeNull();
+  // The guest can still change their answer afterwards.
+  expect((await rpc('submit_rsvp', { p_token_hash: g.tokenHash, p_attendance: 'attending', p_guest_count: 1, p_respondent_key: dewi, p_name: 'Dewi' })).status).toBe(200);
+
+  // An id from another group is not found.
+  const other = await party('typed-other', 1, true);
+  expect((await rpc('check_in_member', { p_member_id: id, p_party_id: other.id })).body.message).toBe('NOT_FOUND');
+});
+
 test('retried wishes are stored once, shown right away and hidden when unapproved', async () => {
   const p = await party('wish');
   const key = randomUUID();
