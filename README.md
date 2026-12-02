@@ -99,7 +99,11 @@ How it works:
   Budi + Sari = 2. The phone remembers its own answer, so the same person can change it
   later; retries never count twice. Answering again from another phone counts as a new person.
   A group accepts at most 300 answers, 200 wishes, and 60 RSVPs / 20 wishes per 10 minutes.
-  Its QR works for everyone in the group: staff see the group's totals, never "sudah check-in".
+  Its QR works for everyone in the group: staff see the group's totals, never "sudah check-in",
+  and a **searchable dropdown of the names typed so far**: they type part of the arriving
+  person's name, choose it and press Check-in, which records that person (a second time says
+  "sudah check-in"). Someone who never answered is not in the list; the group's first arrival
+  is still recorded by the scan.
 - **Group with members** (recommended for groups): the group lists its members by name. Each
   person opens the group link, **picks their own name** from the list and answers hadir /
   tidak hadir (one person each). A name is **locked to the first phone** that answers for it;
@@ -107,7 +111,7 @@ How it works:
   the first. Their Entry Access Card QR then carries that name, so the scan checks in **that
   person** ("Selamat datang · Teman Kantor" / "Budi"), and a second scan says "sudah check-in".
   Scanning the group's own QR, or finding the group by a member's name in the staff search,
-  shows the member list for staff to tap the arriving person. Anyone with the group link can
+  shows the same searchable dropdown of member names for staff to choose the arriving person. Anyone with the group link can
   see the member names (not their answers).
 - **Wishes**: sent from a personal or group link and shown on the site right away (no
   review). The sender sees theirs at once; others within about 15 seconds, since the public
@@ -129,7 +133,7 @@ How it works:
 ### Setup (once per Supabase project)
 
 1. Apply `supabase/migrations/0001_invitation.sql`, `0002_guest_services.sql`,
-   `0003_group_invitations.sql`, `0004_auto_approve_wishes.sql`, `0005_group_members.sql` and `0006_short_links.sql` in order (Supabase → SQL Editor, or the Supabase MCP/CLI).
+   `0003_group_invitations.sql`, `0004_auto_approve_wishes.sql`, `0005_group_members.sql`, `0006_short_links.sql` and `0007_group_answer_checkin.sql` in order (Supabase → SQL Editor, or the Supabase MCP/CLI).
    Try it on a test project first.
 2. In Vercel → Settings → Environment Variables (Production, and Preview if used), add
    `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (Project Settings → API Keys → secret key) and
@@ -161,7 +165,7 @@ npm run guests -- export                        # attendance + wishes CSV backup
   Leave it empty for a group where people type their own name. For a personal link,
   `max_guests` is what "hadir" counts; members always count one each. Share the group link
   in that group's chat only. Answers per member: `select * from private.group_member_status;`
-  (typed-name groups: `select * from private.group_responses;`).
+  (typed-name groups, with each person's arrival: `select * from private.group_responses;`).
 - **Unlock a member's name** (they answered from the wrong phone, or someone picked their
   name): Supabase → SQL Editor:
   `update public.group_members set respondent_key = null, attendance = null, answered_at = null where name = 'Budi Santoso';`

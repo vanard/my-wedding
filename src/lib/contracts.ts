@@ -19,11 +19,15 @@ export interface PublicWish { name: string; message: string; createdAt: string }
 export interface WishesPage { wishes: PublicWish[]; next: string | null }
 /** Totals of a group invitation: answers received and people attending. */
 export interface GroupSummary { responses: number; guests: number }
-/** A group member as staff see it: their answer and arrival. */
-export interface StaffMember { id: string; name: string; attendance: Attendance | null; checkedInAt: string | null }
 /**
- * Staff check-in result or search hit. `group` is set only for group invitations; `members` for
- * a group that lists its members; `member` when one member's arrival was just recorded.
+ * A person in a group as staff see it: a listed member, or someone who typed their name on the
+ * group's RSVP. Their answer, head count (a listed member is one person) and arrival.
+ */
+export interface StaffMember { id: string; name: string; attendance: Attendance | null; guestCount?: number; checkedInAt: string | null }
+/**
+ * Staff check-in result or search hit. `group` is set only for group invitations; `members` is
+ * the group's people (listed members and typed names, possibly none); `member` when one
+ * person's arrival was just recorded.
  */
 export interface CheckInParty {
   id: string; name: string; maxGuests: number; checkedInAt: string | null; already?: boolean; rsvp: Rsvp | null;

@@ -222,7 +222,7 @@ async function shortLinks() {
 }
 
 async function exportAll() {
-  const all = await db('invitation_parties?select=display_name,max_guests,is_group,checked_in_at,created_at,rsvps(attendance,guest_count,updated_at),group_rsvps(name,attendance,guest_count,updated_at),group_members(name,attendance,answered_at,checked_in_at)&order=display_name');
+  const all = await db('invitation_parties?select=display_name,max_guests,is_group,checked_in_at,created_at,rsvps(attendance,guest_count,updated_at),group_rsvps(name,attendance,guest_count,updated_at,checked_in_at),group_members(name,attendance,answered_at,checked_in_at)&order=display_name');
   const parties = all.filter((p) => !p.is_group);
   const groups = all.filter((p) => p.is_group);
   const answers = groups.flatMap((g) => (g.group_rsvps ?? []).map((r) => ({ ...r, group: g })));
@@ -235,7 +235,7 @@ async function exportAll() {
       const r = Array.isArray(p.rsvps) ? p.rsvps[0] : p.rsvps;
       return [p.display_name, '', p.max_guests, r?.attendance ?? '', r?.guest_count ?? '', r?.updated_at ?? '', p.checked_in_at ?? ''];
     }),
-    ...answers.map((r) => [r.name, r.group.display_name, r.group.max_guests, r.attendance, r.guest_count, r.updated_at, r.group.checked_in_at ?? '']),
+    ...answers.map((r) => [r.name, r.group.display_name, r.group.max_guests, r.attendance, r.guest_count, r.updated_at, r.checked_in_at ?? '']),
     ...members.map((m) => [m.name, m.group.display_name, 1, m.attendance ?? '', m.attendance === 'attending' ? 1 : m.attendance ? 0 : '', m.answered_at ?? '', m.checked_in_at ?? '']),
   ]);
   const wishes = await db('wishes?select=name,message,approved,created_at,invitation_parties(display_name)&order=created_at');
