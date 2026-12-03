@@ -47,6 +47,10 @@ the original camera/phone file names. To add one new photo, put the original in
 
 Only files imported in `src/content/invitation.ts` are published.
 
+The site icons (`public/favicon.svg`, `public/favicon.ico`, `public/apple-touch-icon.png`) are
+a "V&G" monogram drawn from Cormorant Garamond in the site colours. To change the initials or
+colours, edit the top of `scripts/make-favicon.mjs` and run `npm run media:favicon`.
+
 ## Photos
 
 Put originals in `media-originals/` (album photos in `media-originals/album/`),
