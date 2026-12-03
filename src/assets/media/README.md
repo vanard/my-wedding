@@ -22,8 +22,8 @@ src/assets/media/
 │                                 zoomed (soft blurred bands top and bottom)
 ├── background-blur.mp4           Tiny 192 px copy of the teaser, blurred by CSS, filling
 │                                 the thin soft bands above and below the video
-├── groom.jpg, bride.jpg          The Groom / The Bride portraits (bride.jpg is a close-up
-│                                 crop, set in CROPS in scripts/optimize-photos.mjs)
+├── groom.jpg, bride.jpg          The Groom / The Bride portraits (uncropped; the previous
+│                                 bride photo is a backup in alternatif/)
 ├── story-2.jpg                   Journey of Love photo (joined hands)
 ├── video-clip.jpg                Poster for the video clip above the album; the clip
 │                                 itself is on YouTube (gpVMepCXalA) and its player loads
@@ -46,6 +46,10 @@ the original camera/phone file names. To add one new photo, put the original in
 `media-originals/album/` and run `npm run media:photos -- media-originals/album/<file>`.
 
 Only files imported in `src/content/invitation.ts` are published.
+
+The site icons (`public/favicon.svg`, `public/favicon.ico`, `public/apple-touch-icon.png`) are
+a "V&G" monogram drawn from Cormorant Garamond in the site colours. To change the initials or
+colours, edit the top of `scripts/make-favicon.mjs` and run `npm run media:favicon`.
 
 ## Photos
 

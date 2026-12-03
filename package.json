@@ -13,6 +13,7 @@
     "preview": "astro preview",
     "media:photos": "node scripts/optimize-photos.mjs",
     "media:preview": "node scripts/make-link-preview.mjs",
+    "media:favicon": "node scripts/make-favicon.mjs",
     "guests": "node scripts/guests.mjs",
     "test:api": "playwright test --config playwright.api.config.ts"
   },

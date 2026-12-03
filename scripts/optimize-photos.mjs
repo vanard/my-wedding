@@ -17,10 +17,11 @@ const TARGET = 'src/assets/media';
 const LONG_EDGE = 2400;
 const PHOTO = /\.(jpe?g|png|tiff?|webp|heic|heif)$/i;
 // Framing requested by the couple, as fractions of the (upright) original, so regenerating
-// keeps it. bride: framed from the top of the photo down, with her head (hijab included)
-// centered horizontally so it stays centered on any phone width (2026-11-14).
+// keeps it. The previous bride photo (IMG_4282, now a backup in alternatif/) was framed from
+// the top of the photo down, with her head (hijab included) centered horizontally (2026-11-14).
+// The current bride.jpg (2026-12-03) is not cropped.
 const CROPS = {
-  'bride.jpeg': { left: 0.195, top: 0, width: 0.72, height: 0.72 },
+  'alternatif/bride-IMG_4282.jpeg': { left: 0.195, top: 0, width: 0.72, height: 0.72 },
 };
 
 async function* walk(dir) {

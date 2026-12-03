@@ -55,7 +55,16 @@ import { invitation } from '../content/invitation';
   <div class="list" data-wishes-list>
     <p class="empty glass" data-wishes-empty>Ucapan dari para tamu akan tampil di sini.</p>
   </div>
-  <button class="button block" type="button" data-wishes-more hidden>Muat ucapan lainnya</button>
+  <!-- Shown when there are more wishes than fit on one page (5). -->
+  <div class="pager" data-wishes-pager hidden>
+    <p class="count" data-wishes-count></p>
+    <nav class="pages" aria-label="Halaman ucapan">
+      <button class="page-button" type="button" data-wishes-newer disabled><span aria-hidden="true">←</span> Newer</button>
+      <p class="page-number" data-wishes-page></p>
+      <button class="page-button" type="button" data-wishes-older>Older <span aria-hidden="true">→</span></button>
+    </nav>
+  </div>
+  <button class="button block" type="button" data-wishes-retry hidden>Coba lagi</button>
   <p class="status center" role="status" data-wishes-list-status></p>
 </section>
 <style>
@@ -80,5 +89,13 @@ import { invitation } from '../content/invitation';
   .list :global(.wish-name) { margin: 0; font-weight: 700; font-size: .85rem; overflow-wrap: anywhere; }
   .list :global(.wish-message) { margin: .35rem 0 .5rem; font-size: .82rem; white-space: pre-line; overflow-wrap: anywhere; }
   .list :global(time) { font-size: .68rem; color: var(--muted); }
-  [data-wishes-more] { margin-top: 1rem; }
+  .list { scroll-margin-top: 1rem; }
+  .pager { margin-top: 1.5rem; }
+  .count { margin: 0 0 1rem; font-size: .85rem; }
+  .pages { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .page-number { margin: 0; font-size: .85rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .page-button { min-width: 44px; min-height: 52px; padding: .75rem clamp(.9rem, 4vw, 1.5rem); border: 1px solid rgb(220 198 163 / 0.75); border-radius: 0; background: transparent; color: var(--ink); font: inherit; font-size: .85rem; white-space: nowrap; cursor: pointer; transition: background-color .2s, color .2s; }
+  .page-button:hover:not(:disabled) { background: var(--accent); color: var(--bg); }
+  .page-button:disabled { opacity: 1; border-color: rgb(220 198 163 / 0.3); color: rgb(244 240 232 / 0.45); cursor: default; }
+  [data-wishes-retry] { margin-top: 1rem; }
 </style>
