@@ -32,7 +32,7 @@ if (oversized.length) {
 // listed here follow at the end in file-name order, so a newly added photo always shows up.
 // Portrait photos share a row (two per row on a phone); a landscape photo gets a row of its own.
 const albumOrder = [
-  'img_3994.jpg',
+  'img_4626.jpg',
   'img_4087.jpg',
   'img_4113.jpg',
   'img_4114.jpg',
