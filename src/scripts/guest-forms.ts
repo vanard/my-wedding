@@ -264,12 +264,20 @@ function initWishForm(form: HTMLFormElement, auth: Record<string, string> | null
   });
 }
 
+/** Wishes on one page (the couple's choice). */
+const WISHES_PER_PAGE = 5;
+
 function initWishList(section: HTMLElement) {
   const list = section.querySelector<HTMLElement>('[data-wishes-list]');
   const empty = section.querySelector<HTMLElement>('[data-wishes-empty]');
-  const more = section.querySelector<HTMLButtonElement>('[data-wishes-more]');
+  const pager = section.querySelector<HTMLElement>('[data-wishes-pager]');
+  const count = section.querySelector<HTMLElement>('[data-wishes-count]');
+  const pageNumber = section.querySelector<HTMLElement>('[data-wishes-page]');
+  const newer = section.querySelector<HTMLButtonElement>('[data-wishes-newer]');
+  const older = section.querySelector<HTMLButtonElement>('[data-wishes-older]');
+  const retry = section.querySelector<HTMLButtonElement>('[data-wishes-retry]');
   const status = section.querySelector<HTMLElement>('[data-wishes-list-status]');
-  if (!list || !empty || !more || !status) return;
+  if (!list || !empty || !pager || !count || !pageNumber || !newer || !older || !retry || !status) return;
   const date = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: section.dataset.timeZone });
 
   const render = (wish: Wish) => {
@@ -288,43 +296,84 @@ function initWishList(section: HTMLElement) {
     return item;
   };
 
-  // Wishes this guest just sent, shown at the top before the cached list catches up.
-  // A later page from the server skips them, so they don't appear twice.
-  const sent = new Set<string>();
+  // Wishes this guest just sent are shown at the top of the first page until the cached list
+  // (about 15 s) includes them; once it does, they are not added a second time.
+  const sent: Wish[] = [];
+  const listed = new Set<string>();
   const id = (wish: Wish) => `${wish.name}\n${wish.message}`;
-  document.addEventListener('invitation:wish-added', (event) => {
-    const wish = (event as CustomEvent<Wish>).detail;
-    sent.add(id(wish));
-    empty.hidden = true;
-    list.prepend(render(wish));
-  });
+  const unlisted = () => sent.filter((wish) => !listed.has(id(wish)));
 
+  // Pages are fetched by cursor, newest first: cursors[n] fetches page n, so "Newer" can go back.
+  let cursors: (string | null)[] = [null];
+  let page = 0;
+  let wishes: Wish[] = [];
   let next: string | null = null;
+  let total = 0;
+  let loaded = false;
   let loading = false;
-  const load = async () => {
+
+  const update = () => {
+    const shown = page === 0 ? [...unlisted(), ...wishes] : wishes;
+    list.replaceChildren(...(shown.length ? shown.map(render) : [empty]));
+    const all = total + unlisted().length;
+    const pages = Math.max(Math.ceil(total / WISHES_PER_PAGE), page + 1);
+    pager.hidden = all <= WISHES_PER_PAGE && page === 0 && !next;
+    count.textContent = `${all} messages.`;
+    pageNumber.textContent = `${page + 1} / ${pages}`;
+    // A button that becomes disabled loses keyboard focus; hand it to the other one.
+    const focused = document.activeElement;
+    newer.disabled = page === 0;
+    older.disabled = !next;
+    if (focused === newer && newer.disabled && !older.disabled) older.focus();
+    if (focused === older && older.disabled && !newer.disabled) newer.focus();
+  };
+
+  const show = async (target: number, fromButton = false) => {
     if (loading) return;
     loading = true;
-    more.disabled = true;
-    status.textContent = next ? 'Memuat…' : '';
+    list.setAttribute('aria-busy', 'true');
+    status.textContent = loaded ? 'Memuat…' : '';
     try {
-      // 5 per page (the couple's choice): a short list, with "Muat ucapan lainnya" for more.
-      const params = new URLSearchParams({ limit: '5' });
-      if (next) params.set('before', next);
-      const page = await request<WishesPage>(`/api/wishes?${params}`);
-      if (page.wishes.length) empty.hidden = true;
-      list.append(...page.wishes.filter((wish) => !sent.has(id(wish))).map(render));
-      next = page.next;
-      more.hidden = !next;
+      const params = new URLSearchParams({ limit: String(WISHES_PER_PAGE) });
+      const before = cursors[target];
+      if (before) params.set('before', before);
+      const result = await request<WishesPage>(`/api/wishes?${params}`);
+      for (const wish of result.wishes) if (sent.some((own) => id(own) === id(wish))) listed.add(id(wish));
+      page = target;
+      wishes = result.wishes;
+      next = result.next;
+      total = result.total ?? 0;
+      // A changed list (a wish added or hidden meanwhile) invalidates the cursors after this page.
+      cursors = cursors.slice(0, page + 1);
+      if (next) cursors.push(next);
+      loaded = true;
+      retry.hidden = true;
       status.textContent = '';
+      update();
+      // After "Older"/"Newer" at the bottom of a long page, bring the start of the page into view.
+      if (fromButton && list.getBoundingClientRect().top < 0) {
+        const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        list.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' });
+      }
     } catch (error) {
-      // The invitation stays usable; offer the button as a retry.
+      // The invitation stays usable; the guest can try again.
       status.textContent = error instanceof Error ? error.message : FAILED;
-      more.hidden = false;
+      retry.hidden = loaded;
     } finally {
       loading = false;
-      more.disabled = false;
+      list.removeAttribute('aria-busy');
     }
   };
-  more.addEventListener('click', load);
-  whenNear(list, load);
+
+  document.addEventListener('invitation:wish-added', (event) => {
+    sent.push((event as CustomEvent<Wish>).detail);
+    if (!loaded) return; // the first load will include it
+    if (page === 0) update();
+    else void show(0);
+  });
+
+  newer.addEventListener('click', () => { if (page > 0) void show(page - 1, true); });
+  older.addEventListener('click', () => { if (next) void show(page + 1, true); });
+  retry.addEventListener('click', () => { void show(page); });
+  whenNear(list, () => { void show(0); });
 }

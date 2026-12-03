@@ -20,7 +20,7 @@ test('RSVP from a personal link: loads the party, keeps input after a failure, t
     expect(route.request().headers().authorization).toBe(`Bearer ${CODE}`);
     return route.fulfill(json({ party: { name: 'Keluarga Budi', maxGuests: 3, rsvp: null } }));
   });
-  await page.route('**/api/wishes?*', (route) => route.fulfill(json({ wishes: [], next: null })));
+  await page.route('**/api/wishes?*', (route) => route.fulfill(json({ wishes: [], next: null, total: 0 })));
   let attempt = 0;
   await page.route('**/api/rsvp', (route) => {
     posts.push(route.request());
@@ -69,7 +69,7 @@ test('a short link /i/<name>-<code> greets by name and authorizes with its code'
     auth.push(route.request().headers().authorization);
     return route.fulfill(json({ party: { name: 'Dwi Asti Febrianti, SKM., M.AK.', maxGuests: 2, rsvp: null } }));
   });
-  await page.route('**/api/wishes?*', (route) => route.fulfill(json({ wishes: [], next: null })));
+  await page.route('**/api/wishes?*', (route) => route.fulfill(json({ wishes: [], next: null, total: 0 })));
 
   await page.goto(`/i/Dwi-Asti-Febrianti_SKM._M.AK.-${SHORT}`);
   await expect(page.locator('#cover [data-guest-name]')).toHaveText('Dwi Asti Febrianti, SKM., M.AK.');
@@ -84,7 +84,7 @@ test('a short link /i/<name>-<code> greets by name and authorizes with its code'
 
 test('an existing RSVP is shown for updating', async ({ page }) => {
   await page.route('**/api/guest', (route) => route.fulfill(json({ party: { name: 'Ibu Sari', maxGuests: 4, rsvp: { attendance: 'attending', guestCount: 3, updatedAt: '2026-11-14T02:00:00Z' } } })));
-  await page.route('**/api/wishes?*', (route) => route.fulfill(json({ wishes: [], next: null })));
+  await page.route('**/api/wishes?*', (route) => route.fulfill(json({ wishes: [], next: null, total: 0 })));
   await openInvitation(page, `?to=Sari&k=${CODE}`);
   await page.locator('#rsvp').scrollIntoViewIfNeeded();
   await expect(page.locator('[data-rsvp-form] input[value="attending"]')).toBeChecked();
@@ -101,7 +101,7 @@ test('group link: each person answers with their own name; this phone keeps its 
     keys.push(route.request().headers()['x-respondent-key'] ?? '');
     return route.fulfill(json({ party: { name: 'Teman Kantor', maxGuests: 4, group: true, rsvp: saved } }));
   });
-  await page.route('**/api/wishes?*', (route) => route.fulfill(json({ wishes: [], next: null })));
+  await page.route('**/api/wishes?*', (route) => route.fulfill(json({ wishes: [], next: null, total: 0 })));
   await page.route('**/api/rsvp', (route) => {
     const body = route.request().postDataJSON();
     posts.push(body);
@@ -146,7 +146,7 @@ test('group with members: each person picks their own name, taken names are lock
     { id: BUDI, name: 'Budi', taken: false, mine: false },
     { id: SARI, name: 'Sari', taken: false, mine: false },
   ] } })));
-  await page.route('**/api/wishes?*', (route) => route.fulfill(json({ wishes: [], next: null })));
+  await page.route('**/api/wishes?*', (route) => route.fulfill(json({ wishes: [], next: null, total: 0 })));
   await page.route('**/api/rsvp', (route) => {
     const body = route.request().postDataJSON();
     posts.push(body);
@@ -186,16 +186,23 @@ test('group with members: each person picks their own name, taken names are lock
   await expect.poll(qrPath).not.toBe(groupQr);
 });
 
-test('wishes: listed as plain text with paging; a retried wish reuses its key and shows at once', async ({ page }) => {
+test('wishes: listed as plain text, 5 per page with Newer/Older; a retried wish reuses its key and shows at once', async ({ page }) => {
   await page.route('**/api/guest', (route) => route.fulfill(json({ party: { name: 'Rina', maxGuests: 1, rsvp: null } })));
+  // 7 published wishes, newest first; the first is markup that must stay plain text.
+  const all = Array.from({ length: 7 }, (_, i) => ({
+    name: i === 0 ? '<img src=x onerror=alert(1)>' : `Tamu ${i}`,
+    message: i === 0 ? 'Selamat!\nSemoga sakinah' : `Ucapan ${i}`,
+    createdAt: `2026-11-${String(20 - i).padStart(2, '0')}T02:00:00Z`,
+  }));
+  const cursor = (i: number) => `${all[i]!.createdAt}_00000000-0000-4000-8000-00000000000${i}`;
   const limits: (string | null)[] = [];
   await page.route('**/api/wishes?*', (route) => {
     const params = new URL(route.request().url()).searchParams;
     limits.push(params.get('limit'));
     const before = params.get('before');
-    return route.fulfill(json(before
-      ? { wishes: [{ name: 'Andi', message: 'Bahagia selalu', createdAt: '2026-11-12T02:00:00Z' }], next: null }
-      : { wishes: [{ name: '<img src=x onerror=alert(1)>', message: 'Selamat!\nSemoga sakinah', createdAt: '2026-11-13T02:00:00Z' }], next: '2026-11-13T02:00:00+00:00_00000000-0000-4000-8000-000000000001' }));
+    const start = before ? all.findIndex((_, i) => cursor(i) === before) + 1 : 0;
+    const wishes = all.slice(start, start + 5);
+    return route.fulfill(json({ wishes, next: start + 5 < all.length ? cursor(start + 4) : null, total: all.length }));
   });
   const keys: string[] = [];
   await page.route('**/api/wishes', (route) => {
@@ -206,13 +213,25 @@ test('wishes: listed as plain text with paging; a retried wish reuses its key an
   await openInvitation(page, `?to=Rina&k=${CODE}`);
   await page.locator('#wishes').scrollIntoViewIfNeeded();
   const list = page.locator('[data-wishes-list]');
-  await expect(list.locator('.wish')).toHaveCount(1);
+  const newer = page.getByRole('button', { name: 'Newer' });
+  const older = page.getByRole('button', { name: 'Older' });
+  await expect(list.locator('.wish')).toHaveCount(5);
   await expect(list.locator('.wish-name').first()).toHaveText('<img src=x onerror=alert(1)>');
   expect(await list.locator('img').count()).toBe(0);
-  await page.getByRole('button', { name: 'Muat ucapan lainnya' }).click();
-  await expect(list.locator('.wish')).toHaveCount(2);
-  await expect(page.getByRole('button', { name: 'Muat ucapan lainnya' })).toBeHidden();
-  expect(limits).toEqual(['5', '5']); // 5 wishes per page
+  await expect(page.locator('[data-wishes-count]')).toHaveText('7 messages.');
+  await expect(page.locator('[data-wishes-page]')).toHaveText('1 / 2');
+  await expect(newer).toBeDisabled();
+
+  await older.focus();
+  await page.keyboard.press('Enter');
+  await expect(list.locator('.wish-name')).toHaveText(['Tamu 5', 'Tamu 6']);
+  await expect(page.locator('[data-wishes-page]')).toHaveText('2 / 2');
+  await expect(older).toBeDisabled();
+  await expect(newer).toBeFocused(); // keyboard focus moved off the now-disabled button
+  await newer.click();
+  await expect(list.locator('.wish')).toHaveCount(5);
+  await expect(page.locator('[data-wishes-page]')).toHaveText('1 / 2');
+  expect(limits).toEqual(['5', '5', '5']);
 
   await page.locator('#wish-message').fill('Selamat menempuh hidup baru');
   await page.getByRole('button', { name: 'Kirim ucapan' }).click();
@@ -221,10 +240,20 @@ test('wishes: listed as plain text with paging; a retried wish reuses its key an
   await page.getByRole('button', { name: 'Kirim ucapan' }).click();
   await expect(page.locator('[data-wishes-status]')).toHaveText('Terima kasih atas ucapan dan doanya!');
   await expect(page.locator('#wish-message')).toHaveValue('');
-  await expect(list.locator('.wish')).toHaveCount(3);
   await expect(list.locator('.wish-message').first()).toHaveText('Selamat menempuh hidup baru');
+  await expect(page.locator('[data-wishes-count]')).toHaveText('8 messages.');
   expect(keys).toHaveLength(2);
   expect(keys[1]).toBe(keys[0]);
+});
+
+test('wishes: no pager for 5 wishes or fewer', async ({ page }) => {
+  await page.route('**/api/wishes?*', (route) => route.fulfill(json({
+    wishes: [{ name: 'Andi', message: 'Bahagia selalu', createdAt: '2026-11-12T02:00:00Z' }], next: null, total: 1,
+  })));
+  await openInvitation(page, '?to=Tamu');
+  await page.locator('#wishes').scrollIntoViewIfNeeded();
+  await expect(page.locator('[data-wishes-list] .wish')).toHaveCount(1);
+  await expect(page.locator('[data-wishes-pager]')).toBeHidden();
 });
 
 test('without a personal code RSVP is hidden, wishes cannot be sent, and the invitation still works if the API is down', async ({ page }) => {
@@ -236,6 +265,7 @@ test('without a personal code RSVP is hidden, wishes cannot be sent, and the inv
   await expect(page.locator('#rsvp')).toBeHidden();
   await expect(page.getByRole('button', { name: 'Kirim ucapan' })).toBeDisabled();
   await expect(page.locator('[data-wishes-list-status]')).toHaveText('Layanan sedang tidak tersedia.');
+  await expect(page.getByRole('button', { name: 'Coba lagi' })).toBeVisible();
   expect(guestCalls).toBe(0);
 });
 

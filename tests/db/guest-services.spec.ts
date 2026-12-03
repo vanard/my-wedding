@@ -152,11 +152,13 @@ test('retried wishes are stored once, shown right away and hidden when unapprove
   expect(same.every((r) => r.body.approved === true)).toBe(true);
 
   const shownList = await rpc('public_wishes', { p_limit: 50 });
+  const shownCount = (await rpc('public_wishes_count', {})).body as number;
   const shown = shownList.body.find((w: { message: string }) => w.message === `Pesan ${run}`);
   expect(Object.keys(shown).sort()).toEqual(['created_at', 'id', 'message', 'name']);
   await call(`wishes?id=eq.${stored.body[0].id}`, { approved: false }, SECRET, 'PATCH');
   const hidden = await rpc('public_wishes', { p_limit: 50 });
   expect(hidden.body.some((w: { message: string }) => w.message === `Pesan ${run}`)).toBe(false);
+  expect((await rpc('public_wishes_count', {})).body).toBe(shownCount - 1); // hidden ones are not counted
 });
 
 test('group members: a name locks to the first phone, answers stay private, check-in is per person', async () => {
@@ -206,6 +208,7 @@ test('browser keys cannot read guest data or call the server functions', async (
     ['guest_party', { p_token_hash: p.tokenHash }],
     ['submit_rsvp', { p_token_hash: p.tokenHash, p_attendance: 'declined', p_guest_count: 0 }],
     ['public_wishes', {}],
+    ['public_wishes_count', {}],
     ['check_in', { p_token_hash: p.tokenHash }],
     ['staff_find_parties', { p_query: run }],
   ] as const) {

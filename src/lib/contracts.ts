@@ -16,7 +16,8 @@ export interface GuestMember { id: string; name: string; taken: boolean; mine: b
 export interface Party { name: string; maxGuests: number; group: boolean; rsvp: Rsvp | null; members?: GuestMember[] }
 /** Public wish: only these fields ever leave the server. */
 export interface PublicWish { name: string; message: string; createdAt: string }
-export interface WishesPage { wishes: PublicWish[]; next: string | null }
+/** One page of wishes; `total` counts every published wish, for the page counter. */
+export interface WishesPage { wishes: PublicWish[]; next: string | null; total: number }
 /** Totals of a group invitation: answers received and people attending. */
 export interface GroupSummary { responses: number; guests: number }
 /**

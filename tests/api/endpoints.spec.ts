@@ -235,25 +235,29 @@ test.describe('database failures', () => {
 test.describe('wishes', () => {
   const key = '6f1c2a8e-1b2c-4d3e-8f90-123456789abc';
 
-  test('the public list exposes only name, message and date, cached briefly at the CDN', async () => {
+  test('the public list exposes only name, message, date and the total, cached briefly at the CDN', async () => {
     reply([
       { id: '00000000-0000-4000-8000-000000000002', name: 'Rina', message: 'Selamat!', created_at: '2026-11-14T02:00:00+00:00' },
       { id: '00000000-0000-4000-8000-000000000001', name: 'Andi', message: 'Bahagia selalu', created_at: '2026-11-13T02:00:00+00:00' },
     ]);
+    reply(2);
     const response = await getWishes(req('/api/wishes?limit=1'));
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toContain('s-maxage=5, stale-while-revalidate=10');
     const body = await response.json();
     expect(body.wishes).toEqual([{ name: 'Rina', message: 'Selamat!', createdAt: '2026-11-14T02:00:00+00:00' }]);
     expect(body.next).toBe('2026-11-14T02:00:00+00:00_00000000-0000-4000-8000-000000000002');
+    expect(body.total).toBe(2);
     expect(calls[0]!.body).toEqual({ p_before_created: null, p_before_id: null, p_limit: 2 });
+    expect(calls[1]!.url).toBe('https://project.supabase.co/rest/v1/rpc/public_wishes_count');
 
     reply([]);
+    reply(2);
     const params = new URLSearchParams({ before: body.next, limit: '500' });
     const nextPage = await getWishes(req(`/api/wishes?${params}`));
-    expect(await nextPage.json()).toEqual({ wishes: [], next: null });
+    expect(await nextPage.json()).toEqual({ wishes: [], next: null, total: 2 });
     // At most 50 per page (+1 to detect another page).
-    expect(calls[1]!.body).toEqual({ p_before_created: '2026-11-14T02:00:00+00:00', p_before_id: '00000000-0000-4000-8000-000000000002', p_limit: 51 });
+    expect(calls[2]!.body).toEqual({ p_before_created: '2026-11-14T02:00:00+00:00', p_before_id: '00000000-0000-4000-8000-000000000002', p_limit: 51 });
   });
 
   test('a malformed cursor is rejected', async () => {
