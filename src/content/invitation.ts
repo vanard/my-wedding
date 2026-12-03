@@ -67,8 +67,21 @@ const album: (Photo & { file: string })[] = albumNames.map((file, index) => ({
 export interface Photo {
   src: ImageMetadata;
   alt: string;
-  /** CSS object-position for cropped placements, e.g. '50% 30%'. */
+  /**
+   * Framing for cropped placements, like CSS object-position, e.g. '50% 30%': the second number
+   * picks which part of the height shows (0% = the top of the photo, moving the subject down).
+   */
   position?: string;
+  /** Framing in a wide frame (phone held sideways), if it should differ from `position`. */
+  positionLandscape?: string;
+  /**
+   * Full-bleed photos only, between 0.5 and 2. The photo file is never cut; only its framing changes.
+   * - Below 1 zooms out: the photo is this fraction of the frame height (e.g. 0.88 = 88%), from
+   *   the top, with a blurred copy of it filling the rest.
+   * - Above 1 zooms in: e.g. 1.15 shows the photo 15% closer, aimed by `position`.
+   * - 1 (or no zoom) fills the frame as usual.
+   */
+  zoom?: number;
 }
 
 export interface Person {
@@ -177,7 +190,7 @@ export const invitation: InvitationContent = {
       parentLine: 'Putri Ketiga Dari',
       parents: 'Bapak Mukillah & Ibu Dra. Pahriyah',
       instagram: '@gheacm',
-      photo: { src: bride, alt: 'Ghea Citra Melani tersenyum mengenakan gaun pengantin putih berenda dan hijab dengan kerudung tipis di pantai', position: '50% 50%' },
+      photo: { src: bride, alt: 'Ghea Citra Melani tersenyum mengenakan gaun pengantin putih berenda dan hijab dengan kerudung tipis di pantai', position: '62% 0%', positionLandscape: '62% 25%', zoom: 1.35 },
     },
   ],
   story: {
