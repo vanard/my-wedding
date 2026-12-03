@@ -167,7 +167,7 @@ export const invitation: InvitationContent = {
       label: 'The Groom',
       fullName: 'Vian Rasyid Diyatma, S.Kom.',
       parentLine: 'Putra Kedua Dari',
-      parents: 'Bapak (Alm.) Dayat, S.Pd. M.Pd. & Ibu Fatmawati Nurhayaningsih, SKM.',
+      parents: 'Bapak Dayat, S.Pd. M.Pd. (Alm.) & Ibu Fatmawati Nurhayaningsih, SKM.',
       instagram: "@vian_rd",
       photo: { src: groom, alt: 'Vian Rasyid Diyatma tersenyum mengenakan jas krem di tepi pantai', position: '45% 50%' },
     },
