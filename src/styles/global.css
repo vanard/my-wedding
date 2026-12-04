@@ -1,7 +1,8 @@
-/* Display font: Cormorant Garamond (SIL OFL), self-hosted, one weight (500; 400 is too thin
-   over photos). Each subset file downloads only when its characters are used, so in
-   practice just the Latin file. */
+/* Display font: Cormorant Garamond (SIL OFL), self-hosted: 500 for display text (400 is too
+   thin over photos) and 700 for the guest's name. Each file downloads only when text uses
+   that weight and its characters, so in practice two Latin files. */
 @import '@fontsource/cormorant-garamond/500.css';
+@import '@fontsource/cormorant-garamond/700.css';
 @import './tokens.css';
 
 * { box-sizing: border-box; }
