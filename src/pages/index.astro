@@ -16,6 +16,7 @@ import Gifts from '../components/Gifts.astro';
 import Closing from '../components/Closing.astro';
 import Controls from '../components/Controls.astro';
 import AccessCard from '../components/AccessCard.astro';
+import StaleNotice from '../components/StaleNotice.astro';
 import { invitation } from '../content/invitation';
 
 const { couple } = invitation;
@@ -41,9 +42,12 @@ const title = `The Wedding of ${couple.first} & ${couple.second}`;
     </main>
     <Controls />
     <AccessCard />
+    <StaleNotice />
   </div>
   <script>
     import { initInvitation } from '../scripts/invitation';
+    import { initStalePage } from '../scripts/stale-page';
+    initStalePage();
     initInvitation();
   </script>
 </InvitationLayout>

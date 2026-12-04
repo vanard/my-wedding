@@ -452,3 +452,28 @@ test('without JavaScript only Superbank is listed too', async ({ browser }) => {
   await expect(page.getByRole('button', { name: 'Lihat rekening lainnya' })).toHaveCount(0);
   await context.close();
 });
+
+test('a page older than the site online offers a reload when its photos are gone', async ({ page }) => {
+  // After a new version goes live, a photo that changed is no longer served at the old page's URL.
+  await page.route(/\/_astro\/img_4626\./, (route) => route.fulfill({ status: 404, body: '' }));
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Buka Undangan' }).click();
+  const notice = page.locator('[data-stale-notice]');
+  await expect(notice).toBeHidden();
+  await page.locator('[data-gallery-item]').first().scrollIntoViewIfNeeded(); // the album's first photo is IMG_4626
+  await expect(notice).toBeVisible();
+  await expect(notice).toContainText('baru saja diperbarui');
+  await notice.getByRole('button', { name: 'Tutup' }).click();
+  await expect(notice).toBeHidden();
+});
+
+test('a photo that fails only because of the network does not claim the page is outdated', async ({ page }) => {
+  await page.route(/\/_astro\/img_4626\./, (route) => route.abort('internetdisconnected'));
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Buka Undangan' }).click();
+  const failed = page.waitForEvent('requestfailed', (request) => /img_4626\./.test(request.url()));
+  await page.locator('[data-gallery-item]').first().scrollIntoViewIfNeeded(); // the album's first photo is IMG_4626
+  await failed;
+  await page.waitForTimeout(500);
+  await expect(page.locator('[data-stale-notice]')).toBeHidden();
+});
