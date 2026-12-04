@@ -19,9 +19,15 @@ const PHOTO = /\.(jpe?g|png|tiff?|webp|heic|heif)$/i;
 // Framing requested by the couple, as fractions of the (upright) original, so regenerating
 // keeps it. The previous bride photo (IMG_4282, now a backup in alternatif/) was framed from
 // the top of the photo down, with her head (hijab included) centered horizontally (2026-11-14).
-// The current bride.jpg (2026-12-03) is not cropped.
+// The current bride.jpg (2026-12-04) is not cropped.
 const CROPS = {
   'alternatif/bride-IMG_4282.jpeg': { left: 0.195, top: 0, width: 0.72, height: 0.72 },
+};
+
+// Larger masters for photos shown zoomed in (Photo `zoom` above 1), so phones still get a
+// sharp copy: the bride's portrait at zoom 1.35 is drawn about 2300 device pixels wide.
+const LONG_EDGES = {
+  'bride.jpg': 3600,
 };
 
 async function* walk(dir) {
@@ -48,14 +54,16 @@ for await (const input of inputs()) {
   const output = join(TARGET, dir, `${name.toLowerCase()}.jpg`);
   await mkdir(dirname(output), { recursive: true });
 
-  const crop = CROPS[rel.split('\\').join('/')];
+  const key = rel.split('\\').join('/');
+  const crop = CROPS[key];
+  const edge = LONG_EDGES[key] ?? LONG_EDGE;
   const upright = await sharp(input).rotate().toBuffer({ resolveWithObject: true });
   const { width: w, height: h } = upright.info;
   const info = await sharp(upright.data)
     .extract(crop
       ? { left: Math.round(crop.left * w), top: Math.round(crop.top * h), width: Math.round(crop.width * w), height: Math.round(crop.height * h) }
       : { left: 0, top: 0, width: w, height: h })
-    .resize({ width: LONG_EDGE, height: LONG_EDGE, fit: 'inside', withoutEnlargement: true })
+    .resize({ width: edge, height: edge, fit: 'inside', withoutEnlargement: true })
     .toColorspace('srgb')
     .jpeg({ quality: 86, mozjpeg: true, chromaSubsampling: '4:4:4' })
     .toFile(output);

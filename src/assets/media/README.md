@@ -60,7 +60,8 @@ then run:
 npm run media:photos
 ```
 
-`scripts/optimize-photos.mjs` resizes to 2400 px on the long edge, applies
+`scripts/optimize-photos.mjs` resizes to 2400 px on the long edge (3600 px for photos listed in
+`LONG_EDGES`, such as the zoomed-in bride portrait), applies
 orientation, converts to sRGB, and strips all metadata (camera, timestamps,
 GPS). It writes high-quality JPEG; Astro then builds the AVIF/WebP files
 guests actually download (480–1400 px). No retouching or colour changes.
@@ -88,7 +89,11 @@ ffmpeg -i "media-originals/TEASER PREWEDDING GHEA & VIAN .mp4" -t 52 \
   src/assets/media/background-blur.mp4
 ```
 
-`video-clip.jpg` is a frame of the clip at 56 s (1280 px JPEG), used as its poster.
+`video-clip.jpg` is the clip's YouTube thumbnail (1280×720, saved from i.ytimg.com/vi/gpVMepCXalA/maxresdefault.jpg,
+original in `media-originals/video-clip-youtube-thumbnail.jpg`), used as its poster, so the page still
+requests nothing from YouTube until play is pressed. If the thumbnail changes on YouTube, save it again.
+The earlier poster was a frame of the clip at 56 s; it can be taken again from the clip in
+`media-originals/` if needed.
 The background video uses `background.jpg` as its placeholder and fades in once
 it starts playing.
 
