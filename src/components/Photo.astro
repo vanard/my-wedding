@@ -32,6 +32,14 @@ const landscape = photo.positionLandscape ? percentages(photo.positionLandscape)
 const zoom = className === 'fill' && photo.zoom !== 1 ? photo.zoom : undefined;
 if (zoom !== undefined && !(zoom >= 0.5 && zoom <= 2)) throw new Error(`Photo zoom must be between 0.5 and 2; got ${zoom}.`);
 const zoomClass = zoom === undefined ? '' : zoom < 1 ? ' zoom-out' : ' zoom-in';
+// Zoomed in, the photo is drawn larger than its frame: offer bigger copies, and tell the browser
+// how wide it is drawn (frame height × aspect ratio × zoom; on a sideways phone, width × zoom).
+// Otherwise a phone picks the 1080 px copy and stretches it about twice, which looks blurry.
+const zoomedIn = zoom !== undefined && zoom > 1;
+const srcWidths = zoomedIn ? [480, 768, 1080, 1600, 2000, 2400] : widths;
+const srcSizes = zoomedIn
+  ? `(orientation: landscape) and (max-width: 959px) ${Math.round(zoom * 100)}vw, ${Math.round((photo.src.width / photo.src.height) * zoom * 100)}vh`
+  : sizes;
 const style = [
   cropped && `--ar: ${(photo.src.width / photo.src.height).toFixed(4)}; --px: ${x}; --py: ${y}; --lx: ${landscape.x}; --ly: ${landscape.y}`,
   zoom && `--zoom: ${zoom}`,
@@ -45,8 +53,8 @@ const style = [
 <Picture
   src={photo.src}
   alt={photo.alt}
-  widths={widths.filter((width) => width <= photo.src.width)}
-  sizes={sizes}
+  widths={srcWidths.filter((width) => width <= photo.src.width)}
+  sizes={srcSizes}
   formats={['avif', 'webp']}
   class={className}
   loading={priority ? 'eager' : 'lazy'}

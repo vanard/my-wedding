@@ -190,7 +190,7 @@ export const invitation: InvitationContent = {
       parentLine: 'Putri Ketiga Dari',
       parents: 'Bapak Mukillah & Ibu Dra. Pahriyah',
       instagram: '@gheacm',
-      photo: { src: bride, alt: 'Ghea Citra Melani tersenyum mengenakan gaun pengantin putih berenda dan hijab dengan kerudung tipis di pantai', position: '62% 0%', positionLandscape: '62% 25%', zoom: 1.35 },
+      photo: { src: bride, alt: 'Ghea Citra Melani tersenyum mengenakan gaun pengantin putih berenda dan hijab dengan kerudung tipis di pantai', position: '75% 40%', positionLandscape: '57% 37%', zoom: 1.35 },
     },
   ],
   story: {

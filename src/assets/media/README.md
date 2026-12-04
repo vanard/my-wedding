@@ -60,7 +60,8 @@ then run:
 npm run media:photos
 ```
 
-`scripts/optimize-photos.mjs` resizes to 2400 px on the long edge, applies
+`scripts/optimize-photos.mjs` resizes to 2400 px on the long edge (3600 px for photos listed in
+`LONG_EDGES`, such as the zoomed-in bride portrait), applies
 orientation, converts to sRGB, and strips all metadata (camera, timestamps,
 GPS). It writes high-quality JPEG; Astro then builds the AVIF/WebP files
 guests actually download (480–1400 px). No retouching or colour changes.
