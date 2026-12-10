@@ -15,9 +15,20 @@ const hiddenOn = ['pause', 'waiting', 'emptied', 'error'] as const;
 
 const interactions = ['pointerdown', 'touchstart', 'keydown', 'scroll'] as const;
 
+/**
+ * The file to play: `data-src`, or from `data-sources` (smallest codec first) the first one this
+ * browser says it can play, else the last one (H.264, which every browser here plays).
+ */
+function pick(video: HTMLVideoElement): string | undefined {
+  if (video.dataset.src) return video.dataset.src;
+  let sources: { src: string; type: string }[] = [];
+  try { sources = JSON.parse(video.dataset.sources ?? '[]'); } catch { /* no video */ }
+  return (sources.find((source) => video.canPlayType(source.type) === 'probably') ?? sources[sources.length - 1])?.src;
+}
+
 function start(video: HTMLVideoElement) {
   if (!video.src) {
-    const src = video.dataset.src;
+    const src = pick(video);
     if (!src) return;
     video.addEventListener('playing', () => video.classList.add('is-playing'));
     hiddenOn.forEach((type) => video.addEventListener(type, () => video.classList.remove('is-playing')));

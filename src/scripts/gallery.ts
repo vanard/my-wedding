@@ -1,6 +1,7 @@
 export function initGallery() {
   const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]');
   const image = dialog?.querySelector<HTMLImageElement>('[data-lightbox-image]');
+  const avif = dialog?.querySelector<HTMLSourceElement>('[data-lightbox-avif]');
   const counter = dialog?.querySelector<HTMLElement>('[data-lightbox-counter]');
   const links = () => Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-gallery-item]'));
   // Without <dialog> support the links simply open the full-size photo.
@@ -13,6 +14,8 @@ export function initGallery() {
     index = (next + items.length) % items.length;
     const item = items[index];
     if (!item) return;
+    // Set the AVIF first, so a browser that supports it never starts the WebP download.
+    if (avif) avif.srcset = item.dataset.avif ?? '';
     image.src = item.href;
     image.alt = item.dataset.alt ?? '';
     counter.textContent = `${index + 1} / ${items.length}`;
@@ -33,7 +36,7 @@ export function initGallery() {
   });
   // Tapping the dark area outside the photo closes the viewer.
   dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
-  dialog.addEventListener('close', () => { image.removeAttribute('src'); opener?.focus(); });
+  dialog.addEventListener('close', () => { avif?.removeAttribute('srcset'); image.removeAttribute('src'); opener?.focus(); });
 
   // No zooming photos in the viewer. `touch-action: none` (Gallery.astro) covers touch
   // screens; these cover Safari's pinch gestures and trackpad pinch (ctrl + wheel).

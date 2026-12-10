@@ -17,13 +17,15 @@ src/assets/media/
 │                                 screen; desktop: right column) until the background video
 │                                 plays, and instead of it for reduced motion, Data Saver
 │                                 or no JavaScript
-├── background.mp4                Background video: the teaser up to 0:52 (muted, 720p), before
-│                                 and after opening; 85% of the full height so it is less
-│                                 zoomed (soft blurred bands top and bottom)
+├── background-av1.mp4            Background video: the teaser up to 0:52 (muted, 720p), before
+├── background-hevc.mp4           and after opening; 85% of the full height so it is less
+├── background.mp4                zoomed (soft blurred bands top and bottom). The same video in
+│                                 three codecs; each browser plays the first it supports
+│                                 (AV1, then HEVC, then H.264 for everyone else)
 ├── background-blur.mp4           Tiny 192 px copy of the teaser, blurred by CSS, filling
 │                                 the thin soft bands above and below the video
 ├── groom.jpg, bride.jpg          The Groom / The Bride portraits (uncropped; the previous
-│                                 bride photo is a backup in alternatif/)
+│                                 groom and bride photos are backups in alternatif/)
 ├── story-2.jpg                   Journey of Love photo (joined hands)
 ├── video-clip.jpg                Poster for the video clip above the album; the clip
 │                                 itself is on YouTube (gpVMepCXalA) and its player loads
@@ -82,6 +84,16 @@ ffmpeg -i "media-originals/TEASER PREWEDDING GHEA & VIAN .mp4" -t 52 \
   -preset veryslow -crf 28 -movflags +faststart -map_metadata -1 -map_chapters -1 \
   src/assets/media/background.mp4
 
+# Smaller copies of the same background video, tried first by the page (src/content/invitation.ts).
+# Quality checked with VMAF against the original (higher is better): H.264 above 88.7 (4.8 MB),
+# AV1 89.8 (2.2 MB), HEVC 89.1 (3.0 MB): smaller, and no worse than the H.264 file.
+ffmpeg -i "media-originals/TEASER PREWEDDING GHEA & VIAN .mp4" -t 52 \
+  -an -vf "scale=1280:-2:flags=lanczos,format=yuv420p" -c:v libsvtav1 -preset 4 -crf 46 -g 240 \
+  -movflags +faststart -map_metadata -1 -map_chapters -1 src/assets/media/background-av1.mp4
+ffmpeg -i "media-originals/TEASER PREWEDDING GHEA & VIAN .mp4" -t 52 \
+  -an -vf "scale=1280:-2:flags=lanczos,format=yuv420p" -c:v libx265 -preset slow -crf 31 -tag:v hvc1 \
+  -movflags +faststart -map_metadata -1 -map_chapters -1 src/assets/media/background-hevc.mp4
+
 # Blurred fill behind it: a tiny copy (the page blurs it), ~200 KB; same length so they loop together
 ffmpeg -i "media-originals/TEASER PREWEDDING GHEA & VIAN .mp4" -t 52 \
   -an -vf "scale=192:-2:flags=area,format=yuv420p" -c:v libx264 -profile:v main \
@@ -102,12 +114,17 @@ it starts playing.
 | File | Size | Loaded |
 | --- | --- | --- |
 | All photo masters | 8.9 MB | Never directly; guests get much smaller AVIF/WebP |
-| background.mp4 | 4.9 MB | Automatically, once the page has loaded (before opening) |
-| background-blur.mp4 | 0.2 MB | With background.mp4 |
+| background-av1.mp4 | 2.2 MB | Automatically, once the page has loaded (before opening): Chrome, Android, Firefox, newest iPhones |
+| background-hevc.mp4 | 3.0 MB | Instead, on Safari / other iPhones |
+| background.mp4 | 4.8 MB | Instead, only where neither AV1 nor HEVC plays |
+| background-blur.mp4 | 0.2 MB | With the background video |
 
-Budget exception (owner's choice: the teaser up to 0:52 as background): background.mp4
-alone is about the whole 5 MB full-visit budget in `AGENTS.md`, so a visit
-with the gallery and music will exceed it. It streams progressively (it can
+Gallery photos opened full size are AVIF (WebP where AVIF is unsupported), about 1.4 MB for
+all 20.
+
+Budget exception (owner's choice: the teaser up to 0:52 as background): with the music,
+a full visit is about 4.8 MB (AV1) to 5.6 MB (HEVC), at or a little above the 5 MB
+full-visit budget in `AGENTS.md`. It streams progressively (it can
 start before fully downloaded) but must not block the cover or event details.
 The video clip is streamed by YouTube, so it costs no hosting transfer, and its
 player loads only when a guest presses play.
