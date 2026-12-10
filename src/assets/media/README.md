@@ -23,7 +23,7 @@ src/assets/media/
 ├── background-blur.mp4           Tiny 192 px copy of the teaser, blurred by CSS, filling
 │                                 the thin soft bands above and below the video
 ├── groom.jpg, bride.jpg          The Groom / The Bride portraits (uncropped; the previous
-│                                 bride photo is a backup in alternatif/)
+│                                 groom and bride photos are backups in alternatif/)
 ├── story-2.jpg                   Journey of Love photo (joined hands)
 ├── video-clip.jpg                Poster for the video clip above the album; the clip
 │                                 itself is on YouTube (gpVMepCXalA) and its player loads
