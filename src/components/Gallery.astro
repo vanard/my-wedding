@@ -4,8 +4,11 @@ import Photo from './Photo.astro';
 import Icon from './Icon.astro';
 import { invitation } from '../content/invitation';
 const { gallery, closingQuote, couple } = invitation;
-// Full-size views are generated only when a guest opens them (or follows the link without JS).
-const full = await Promise.all(gallery.photos.map((photo) => getImage({ src: photo.src, width: Math.min(1400, photo.src.width), format: 'webp' })));
+// Full-size views, downloaded only when a guest opens one (or follows the link without JS). The
+// viewer shows the AVIF (about 40% smaller, same quality setting as the thumbnails) where the
+// browser supports it, else the WebP that the link itself points to.
+const fullSize = (format: 'avif' | 'webp') => Promise.all(gallery.photos.map((photo) => getImage({ src: photo.src, width: Math.min(1400, photo.src.width), format })));
+const [full, fullAvif] = await Promise.all([fullSize('webp'), fullSize('avif')]);
 // Justified rows, worked out here so they do not depend on the screen: a row takes photos
 // (in album order) while their width/height ratios add up to at most ROW. Two portraits
 // (2:3, 0.67 each) or a portrait and a square share a row; a landscape photo (1.5) has a row
@@ -45,7 +48,7 @@ const spare = Math.max(0, 4 / 3 - lastSum);
       rowIndex > 0 && <li class="break" aria-hidden="true"></li>,
       ...row.map((index) => [index, gallery.photos[index]!] as const).map(([index, photo]) => (
       <li style={`--ar: ${ratio(photo).toFixed(4)}`}>
-        <a href={full[index]?.src} data-gallery-item data-alt={photo.alt}>
+        <a href={full[index]?.src} data-avif={fullAvif[index]?.src} data-gallery-item data-alt={photo.alt}>
           <Photo photo={photo} widths={[320, 480, 640, 960]} sizes={photo.src.width > photo.src.height ? '(min-width: 960px) 560px, 100vw' : '(min-width: 960px) 280px, 50vw'} class="tile" />
           <span class="sr-only">Perbesar foto {index + 1}</span>
         </a>
@@ -55,7 +58,7 @@ const spare = Math.max(0, 4 / 3 - lastSum);
     ])}
   </ul>
   <dialog class="lightbox" aria-label="Galeri foto" data-lightbox>
-    <img alt="" data-lightbox-image />
+    <picture><source type="image/avif" data-lightbox-avif /><img alt="" data-lightbox-image /></picture>
     <p class="counter" data-lightbox-counter aria-live="polite"></p>
     <button type="button" class="lb-btn close" data-lightbox-close><Icon name="close" /><span class="sr-only">Tutup galeri</span></button>
     <button type="button" class="lb-btn prev" data-lightbox-prev><Icon name="left" /><span class="sr-only">Foto sebelumnya</span></button>
@@ -93,6 +96,7 @@ const spare = Math.max(0, 4 / 3 - lastSum);
   .lightbox { touch-action: none; }
   .lightbox[open] { display: grid; place-items: center; }
   .lightbox::backdrop { background: rgb(12 12 11 / 0.9); }
+  .lightbox picture { display: contents; }
   .lightbox img { max-width: calc(100vw - 2rem); max-height: calc(100dvh - 8rem); object-fit: contain; border-radius: 6px; }
   .counter { position: absolute; top: calc(1.2rem + env(safe-area-inset-top)); left: 1.2rem; margin: 0; font-size: .8rem; letter-spacing: .1em; }
   .lb-btn { position: absolute; display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--line); border-radius: 50%; background: rgb(244 240 232 / 0.08); }

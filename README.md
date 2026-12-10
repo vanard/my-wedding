@@ -238,7 +238,7 @@ https://vercel.com/docs/limits and https://vercel.com/docs/limits/fair-use-guide
 Transfer per first visit, measured locally (Chromium, phone size, opened and scrolled to the
 end, 2026-12-10): ≈4.8 MB (background video 2.2 MB as AV1, music 1.7 MB, photos, fonts and
 scripts). Safari/iPhones get the 3.0 MB HEVC video instead (≈5.6 MB); browsers with neither
-get the 4.8 MB H.264 (≈7.3 MB).
+get the 4.8 MB H.264 (≈7.3 MB). Opening every gallery photo full size adds about 1.4 MB (AVIF).
 The video clip streams from YouTube and adds nothing here. 3,000 visits is roughly 15–17 GB;
 repeat visits reuse cached files. These are estimates, not guarantees.
 

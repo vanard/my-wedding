@@ -119,6 +119,9 @@ it starts playing.
 | background.mp4 | 4.8 MB | Instead, only where neither AV1 nor HEVC plays |
 | background-blur.mp4 | 0.2 MB | With the background video |
 
+Gallery photos opened full size are AVIF (WebP where AVIF is unsupported), about 1.4 MB for
+all 20.
+
 Budget exception (owner's choice: the teaser up to 0:52 as background): with the music,
 a full visit is about 4.8 MB (AV1) to 5.6 MB (HEVC), at or a little above the 5 MB
 full-visit budget in `AGENTS.md`. It streams progressively (it can
