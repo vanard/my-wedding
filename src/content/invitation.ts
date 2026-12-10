@@ -5,6 +5,8 @@ import groom from '../assets/media/groom.jpg';
 import bride from '../assets/media/bride.jpg';
 import coverPhoto from '../assets/media/cover.jpg';
 import backdropPoster from '../assets/media/background.jpg';
+import backdropVideoAv1 from '../assets/media/background-av1.mp4';
+import backdropVideoHevc from '../assets/media/background-hevc.mp4';
 import backdropVideo from '../assets/media/background.mp4';
 import backdropBlurVideo from '../assets/media/background-blur.mp4';
 import storyHands from '../assets/media/story-2.jpg';
@@ -113,6 +115,9 @@ export interface GiftAccount {
   value: string | null;
 }
 
+/** One encoding of a video: its file and MIME type with codecs, as `canPlayType` expects. */
+export interface VideoSource { src: string; type: string }
+
 export interface InvitationContent {
   couple: { first: string; second: string };
   /** The couple's hashtag, shown as the faint watermark in the hero. Written exactly as it should appear. */
@@ -150,8 +155,10 @@ export interface InvitationContent {
   /**
    * Shared background behind the invitation column: the muted teaser shown whole (uncropped),
    * a tiny copy of it blurred to fill the rest of the column, and the photo shown until they play.
+   * `video` lists the same teaser in several codecs, smallest first: each browser plays the
+   * first one it supports (`type` with its codecs), so the last should be H.264 for everyone.
    */
-  backdrop: { video: string; blurVideo: string; poster: Photo };
+  backdrop: { video: VideoSource[]; blurVideo: string; poster: Photo };
   /** Image shown when the invitation link is shared (WhatsApp, Instagram, …); 1200×630. */
   linkPreview: Photo;
   music: { src: string | null; title: string };
@@ -286,7 +293,15 @@ export const invitation: InvitationContent = {
   photos: {
     desktop: { src: coverPhoto, alt: '' },
   },
-  backdrop: { video: backdropVideo, blurVideo: backdropBlurVideo, poster: { src: backdropPoster, alt: '' } },
+  backdrop: {
+    video: [
+      // Same 1280×720 teaser, same quality or better than the H.264 file, much smaller:
+      // AV1 (Chrome, Android, Firefox, newest iPhones) 2.2 MB; HEVC (other iPhones, Safari) 3.0 MB.
+      { src: backdropVideoAv1, type: 'video/mp4; codecs="av01.0.05M.08"' },
+      { src: backdropVideoHevc, type: 'video/mp4; codecs="hvc1.1.6.L93.B0"' },
+      { src: backdropVideo, type: 'video/mp4; codecs="avc1.640032"' },
+    ],
+    blurVideo: backdropBlurVideo, poster: { src: backdropPoster, alt: '' } },
   linkPreview: { src: linkPreview, alt: 'Vian dan Ghea di bawah kerudung saat matahari terbenam' },
   // The full audio track of the prewedding video clip (see public/audio/README.md).
   music: { src: '/audio/music.mp3', title: 'Musik undangan' },

@@ -12,7 +12,7 @@ const { backdrop } = invitation;
   {/* The teaser is landscape and the column is tall: show the whole frame (no crop) over a
       tiny blurred copy that fills the space above and below. */}
   <video class="fill-blur" data-backdrop-video data-src={backdrop.blurVideo} muted loop playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
-  <video class="whole" data-backdrop-video data-src={backdrop.video} muted loop playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
+  <video class="whole" data-backdrop-video data-sources={JSON.stringify(backdrop.video)} muted loop playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
 </div>
 <style>
   .backdrop { position: fixed; z-index: -1; top: 0; right: 0; width: var(--col); height: 100vh; height: 100lvh; overflow: hidden; background: var(--bg); }

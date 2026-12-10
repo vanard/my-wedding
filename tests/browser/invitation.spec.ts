@@ -46,8 +46,9 @@ test('every visit starts at the cover, including a reload after opening', async 
 
 test('background video starts loading before opening, but not with reduced motion', async ({ page, browser }) => {
   await page.goto('/?to=Budi');
-  // Playback itself depends on the browser's H.264 support; the request is what we control.
-  await expect(page.locator('video.whole[data-backdrop-video]')).toHaveAttribute('src', /\/background\.[^/]*\.mp4$/);
+  // Playback itself depends on the browser's codecs; the request is what we control. The file is
+  // the first encoding (AV1, HEVC, H.264) the browser says it plays, so any of them is right here.
+  await expect(page.locator('video.whole[data-backdrop-video]')).toHaveAttribute('src', /\/background(-av1|-hevc)?\.[^/]*\.mp4$/);
   await expect(page.locator('video.fill-blur[data-backdrop-video]')).toHaveAttribute('src', /\/background-blur\.[^/]*\.mp4$/);
   await expect(page.locator('#cover')).toBeVisible();
 
