@@ -30,9 +30,9 @@ src/assets/media/
 ├── video-clip.jpg                Poster for the video clip above the album; the clip
 │                                 itself is on YouTube (gpVMepCXalA) and its player loads
 │                                 only when a guest presses play
-├── link-preview.jpg              800×1200 portrait image for shared links: WhatsApp
-│                                 shows it as a thumbnail left of the title. The whole
-│                                 img_4303, made by `npm run media:preview`
+├── link-preview.jpg              240×360 portrait image for shared links: under 300 px
+│                                 wide, WhatsApp shows it as a thumbnail left of the
+│                                 title. The whole img_4303, made by `npm run media:preview`
 ├── img_4303.jpg                  Source of link-preview.jpg only (not in the gallery)
 ├── alternatif/                   Backups of earlier album photos taken off the site, kept
 │                                 in case they return.

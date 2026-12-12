@@ -11,7 +11,7 @@ import backdropVideo from '../assets/media/background.mp4';
 import backdropBlurVideo from '../assets/media/background-blur.mp4';
 import storyHands from '../assets/media/story-2.jpg';
 import clipPoster from '../assets/media/video-clip.jpg';
-// 800×1200 portrait link preview built from img_4303 by `npm run media:preview`.
+// 240×360 portrait link preview built from img_4303 by `npm run media:preview`.
 import linkPreview from '../assets/media/link-preview.jpg';
 
 // Every photo in src/assets/media/album/ appears in the gallery.
@@ -159,7 +159,7 @@ export interface InvitationContent {
    * first one it supports (`type` with its codecs), so the last should be H.264 for everyone.
    */
   backdrop: { video: VideoSource[]; blurVideo: string; poster: Photo };
-  /** Image shown when the invitation link is shared (WhatsApp, Instagram, …); 800×1200 portrait. */
+  /** Image shown when the invitation link is shared (WhatsApp, Instagram, …); 240×360 portrait (under 300 px wide for WhatsApp's side thumbnail). */
   linkPreview: Photo;
   music: { src: string | null; title: string };
 }
