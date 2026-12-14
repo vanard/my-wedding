@@ -5,19 +5,11 @@
 // group QR without it shows the group's people (listed members, or the names typed on the
 // group RSVP) in a searchable dropdown to choose from.
 import type { CheckInParty, StaffMember } from '../lib/contracts';
+import { StaffError, staffCall, staffKey as storage } from './staff-api';
 
-const KEY = 'wedding-staff-key';
 const HASH = /^([A-Za-z0-9_-]{32,64}|[a-z0-9]{10})(?:\.([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}))?$/i;
 
 type Target = { code: string; memberId?: string } | { partyId: string; memberId?: string };
-
-const storage = {
-  get: () => { try { return localStorage.getItem(KEY); } catch { return null; } },
-  set: (value: string) => { try { localStorage.setItem(KEY, value); } catch { /* kept for this page only */ } },
-  clear: () => { try { localStorage.removeItem(KEY); } catch { /* nothing stored */ } },
-};
-
-class StaffError extends Error {}
 
 export function initCheckIn() {
   const root = document.querySelector<HTMLElement>('[data-checkin]');
@@ -49,22 +41,7 @@ export function initCheckIn() {
   const match = HASH.exec(fromHash);
   if (match) pending = match[2] ? { code: match[1]!, memberId: match[2] } : { code: match[1]! };
 
-  async function call<T>(body: object, staffKey = key): Promise<T> {
-    let response: Response;
-    try {
-      response = await fetch('/api/checkin', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Staff-Key': staffKey ?? '' },
-        body: JSON.stringify(body),
-      });
-    } catch {
-      throw new Error('Koneksi terputus. Periksa internet lalu coba lagi.');
-    }
-    const data = await response.json().catch(() => null) as ({ error?: { message?: string } } & T) | null;
-    if (response.status === 401 && data?.error) throw new StaffError(data.error.message ?? 'Kunci petugas salah.');
-    if (!response.ok || !data) throw new Error(data?.error?.message ?? 'Terjadi kesalahan. Silakan coba lagi.');
-    return data;
-  }
+  const call = <T>(body: object, staffKey = key) => staffCall<T>(body, staffKey);
 
   const showLogin = (message = '') => {
     staff.hidden = true;
