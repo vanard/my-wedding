@@ -198,6 +198,28 @@ test('check-in records the first arrival and reports repeats', async () => {
   expect(found.body).toHaveLength(1);
 });
 
+test('staff guest list: only hadir answers, one row per person, arrival shown, no codes', async () => {
+  const yes = await party('list-yes', 3);
+  const no = await party('list-no', 3);
+  await party('list-silent', 3);
+  expect((await rpc('submit_rsvp', { p_token_hash: yes.tokenHash, p_attendance: 'attending', p_guest_count: 3 })).status).toBe(200);
+  expect((await rpc('submit_rsvp', { p_token_hash: no.tokenHash, p_attendance: 'declined', p_guest_count: 0 })).status).toBe(200);
+  const g = await party('list-group', 1, true);
+  const added = await call('group_members', [{ party_id: g.id, name: 'Budi' }, { party_id: g.id, name: 'Sari' }]);
+  const budi = added.body.find((m: { name: string }) => m.name === 'Budi').id as string;
+  await rpc('submit_member_rsvp', { p_token_hash: g.tokenHash, p_member_id: budi, p_respondent_key: randomUUID(), p_attendance: 'attending' });
+  await rpc('check_in_member', { p_member_id: budi, p_party_id: g.id });
+
+  const list = await rpc('staff_attending_guests', {});
+  expect(list.status).toBe(200);
+  const mine = list.body.filter((row: { name: string; group: string | null }) => row.name.startsWith(run) || row.group?.startsWith(run));
+  expect(mine).toEqual([
+    { partyId: g.id, memberId: budi, name: 'Budi', group: `${run} list-group`, guestCount: 1, checkedInAt: expect.any(String) },
+    { partyId: yes.id, memberId: null, name: `${run} list-yes`, guestCount: 3, group: null, checkedInAt: null },
+  ]);
+  expect(JSON.stringify(list.body)).not.toContain(yes.tokenHash);
+});
+
 test('browser keys cannot read guest data or call the server functions', async () => {
   const p = await party('anon');
   for (const table of ['invitation_parties', 'rsvps', 'group_rsvps', 'wishes', 'request_events']) {
@@ -211,6 +233,7 @@ test('browser keys cannot read guest data or call the server functions', async (
     ['public_wishes_count', {}],
     ['check_in', { p_token_hash: p.tokenHash }],
     ['staff_find_parties', { p_query: run }],
+    ['staff_attending_guests', {}],
   ] as const) {
     const response = await rpc(name, args, PUBLISHABLE);
     expect(response.status, name).not.toBe(200);

@@ -1,0 +1,66 @@
+---
+// Staff guest list: everyone who answered "hadir", searchable by name or group, with their
+// arrival. Uses the staff key the check-in page stored on this device; staff can check a guest
+// in here too (two taps, so a scroll cannot record an arrival by accident).
+import InvitationLayout from '../../layouts/InvitationLayout.astro';
+import { invitation } from '../../content/invitation';
+const { couple } = invitation;
+---
+<InvitationLayout title={`Daftar Tamu Hadir · ${couple.first} & ${couple.second}`} description="Daftar tamu untuk penerima tamu." skipLink={false}>
+  <main class="guest-list" data-guest-list data-time-zone={invitation.timeZone}>
+    <header class="center">
+      <p class="eyebrow">Penerima Tamu</p>
+      <h1>Daftar tamu hadir</h1>
+    </header>
+    <noscript><p class="panel glass center">Halaman ini memerlukan JavaScript.</p></noscript>
+
+    <a class="button block back" href="/checkin/">← Kembali ke check-in</a>
+
+    <section class="panel glass center" data-signed-out hidden>
+      <p class="small" data-signed-out-text>Masuk dulu dengan kunci petugas di halaman check-in.</p>
+      <a class="button" href="/checkin/">Masuk</a>
+    </section>
+
+    <div data-list-area hidden>
+      <p class="summary center" data-summary aria-live="polite"></p>
+
+      <div class="controls panel glass">
+        <label for="guest-filter">Cari nama atau grup</label>
+        <input id="guest-filter" type="search" placeholder="Ketik nama…" autocomplete="off" enterkeyhint="search" data-filter />
+        <div class="tabs" role="group" aria-label="Tampilkan">
+          <button type="button" class="tab" aria-pressed="true" data-show="all">Semua</button>
+          <button type="button" class="tab" aria-pressed="false" data-show="waiting">Belum datang</button>
+          <button type="button" class="tab" aria-pressed="false" data-show="arrived">Sudah datang</button>
+        </div>
+        <button type="button" class="button block quiet" data-reload>Muat ulang daftar</button>
+      </div>
+
+      <p class="status center" role="status" data-list-status></p>
+      <ul class="rows" data-rows></ul>
+    </div>
+  </main>
+  <script>
+    import { initGuestList } from '../../scripts/guest-list';
+    initGuestList();
+  </script>
+</InvitationLayout>
+<style>
+  .guest-list { max-width: 36rem; margin: 0 auto; padding: calc(2.5rem + env(safe-area-inset-top)) var(--gutter) calc(2.5rem + env(safe-area-inset-bottom)); }
+  h1 { font-size: 2.4rem; margin: .5rem 0 1.25rem; }
+  .panel { margin: 0 0 1rem; padding: 1.25rem; border-radius: 10px; }
+  .back { margin: 0 0 1rem; }
+  .quiet { border-color: var(--line); color: var(--muted); }
+  .summary { margin: 0 0 1rem; font-size: .9rem; }
+  .controls input { margin-bottom: .75rem; }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; margin-bottom: .75rem; }
+  .tab { min-height: 44px; padding: .4rem .3rem; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--ink); font-size: .75rem; font-weight: 700; }
+  .tab[aria-pressed='true'] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .rows { list-style: none; margin: 0; padding: 0; }
+  .rows :global(li) { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 56px; padding: .6rem .25rem; border-top: 1px solid var(--line); }
+  .rows :global(.who) { min-width: 0; }
+  .rows :global(.who-name) { display: block; font-weight: 700; overflow-wrap: anywhere; }
+  .rows :global(.who-meta) { display: block; font-size: .72rem; color: var(--muted); }
+  .rows :global(.arrived) { flex: none; font-size: .75rem; font-weight: 700; color: #8fc79a; text-align: right; }
+  .rows :global(.button) { flex: none; padding-inline: 1rem; }
+  .rows :global(.button.confirm) { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+</style>

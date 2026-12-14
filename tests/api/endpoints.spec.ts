@@ -329,6 +329,22 @@ test.describe('staff check-in', () => {
     expect((await post({ code: 'B'.repeat(43) })).status).toBe(404);
   });
 
+  test('lists the guests who answered hadir only with the staff key', async () => {
+    expect((await post({ list: 'attending' }, {})).status).toBe(401);
+    expect((await post({ list: 'attending' }, guest)).status).toBe(401);
+    expect(calls).toHaveLength(0);
+    const guests = [
+      { partyId: '00000000-0000-4000-8000-00000000000a', memberId: null, name: 'Keluarga Budi', group: null, guestCount: 4, checkedInAt: null },
+      { partyId: '00000000-0000-4000-8000-00000000000b', memberId: '3c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d4e5', name: 'Sari', group: 'Teman Kantor', guestCount: 1, checkedInAt: '2026-12-20T00:40:00Z' },
+    ];
+    reply(guests);
+    const response = await post({ list: 'attending' });
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(await response.json()).toEqual({ guests });
+    expect(calls[0]!.url).toContain('/rpc/staff_attending_guests');
+    expect(calls[0]!.body).toEqual({});
+  });
+
   test('checks in by a short link code from the QR', async () => {
     const party = { id: '00000000-0000-4000-8000-00000000000a', name: 'Riswanda', maxGuests: 2, checkedInAt: '2026-12-20T00:40:00Z', already: false, rsvp: null };
     reply(CODE_HASH);
