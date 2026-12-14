@@ -34,4 +34,11 @@ export interface CheckInParty {
   id: string; name: string; maxGuests: number; checkedInAt: string | null; already?: boolean; rsvp: Rsvp | null;
   group?: GroupSummary | null; members?: StaffMember[] | null; member?: StaffMember | null;
 }
+/**
+ * Staff guest list: one person or invitation that answered hadir. `memberId` and `group` are set
+ * for someone answering through a group link; `guestCount` is the head count of that answer.
+ */
+export interface AttendingGuest {
+  partyId: string; memberId: string | null; name: string; group: string | null; guestCount: number; checkedInAt: string | null;
+}
 export interface ApiError { error: { code: string; message: string } }

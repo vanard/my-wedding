@@ -119,6 +119,11 @@ How it works:
 - **Entry Access Card**: its QR opens `/checkin/#<code>`. Staff phones signed in with
   `CHECKIN_KEY` record the arrival; a second scan shows "Sudah check-in sebelumnya".
   Staff can also search by name for guests without their QR.
+- **Daftar tamu hadir** (`/checkin/daftar/`, button on the check-in page): everyone who
+  answered hadir (personal invitations, group members and typed-name group answers), with head
+  count and arrival time. Staff filter by name or group and by Belum/Sudah datang, and can
+  check a guest in from the list (tap Check-in, then Yakin?). Loaded once per visit; use
+  "Muat ulang daftar" to see arrivals recorded on other phones. Same staff key; nothing is cached.
 - Links without a well-formed `k` show the invitation without the guest-only parts: the
   RSVP and Wedding Gift sections, the Entry Access Card and its buttons/menu item are
   hidden (`data-personal`, see `src/scripts/invitation.ts`). Approved wishes stay visible,
@@ -133,7 +138,7 @@ How it works:
 ### Setup (once per Supabase project)
 
 1. Apply `supabase/migrations/0001_invitation.sql`, `0002_guest_services.sql`,
-   `0003_group_invitations.sql`, `0004_auto_approve_wishes.sql`, `0005_group_members.sql`, `0006_short_links.sql` and `0007_group_answer_checkin.sql` in order (Supabase → SQL Editor, or the Supabase MCP/CLI).
+   `0003_group_invitations.sql`, `0004_auto_approve_wishes.sql`, `0005_group_members.sql`, `0006_short_links.sql`, `0007_group_answer_checkin.sql`, `0008_wishes_count.sql` and `0009_staff_attending_list.sql` in order (Supabase → SQL Editor, or the Supabase MCP/CLI).
    Try it on a test project first.
 2. In Vercel → Settings → Environment Variables (Production, and Preview if used), add
    `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (Project Settings → API Keys → secret key) and

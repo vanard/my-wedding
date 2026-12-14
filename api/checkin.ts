@@ -5,12 +5,13 @@
 //   either of the above with "memberId": "<uuid>"  a group member's own arrival (their card's
 //                                                  QR, or a name chosen from the group's list)
 //   { "query": "<part of a name>" }            search parties (at least 2 characters)
+//   { "list": "attending" }                    everyone who answered hadir, with their arrival
 //   { "ping": true }                           check the staff key when signing in
 import { HttpError, handle, json, readJson } from './_lib/http.js';
 import { requireStaff, tokenHash } from './_lib/auth.js';
 import { rpc } from './_lib/supabase.js';
 import { uuid } from './_lib/validate.js';
-import type { CheckInParty } from '../src/lib/contracts.js';
+import type { AttendingGuest, CheckInParty } from '../src/lib/contracts.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -19,6 +20,7 @@ export const POST = handle(async (request) => {
   const body = await readJson(request, 1024);
 
   if (body.ping === true) return json({ ok: true });
+  if (body.list === 'attending') return json({ guests: await rpc<AttendingGuest[]>('staff_attending_guests', {}) });
   if (typeof body.query === 'string') {
     const query = body.query.trim().slice(0, 100);
     if ([...query].length < 2) throw new HttpError(422, 'INVALID_INPUT', 'Ketik minimal 2 huruf.');
